@@ -1,4 +1,4 @@
-module gitlab.gutocarvalho.net/open/bolha/poesia
+module gitlab.gutocarvalho.net/open/bolha/destaque
 
 go 1.26.0
 

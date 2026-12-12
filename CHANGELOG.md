@@ -1,7 +1,14 @@
 # Changelog
 
-All notable changes to poesia. Versions follow [SemVer](https://semver.org/); images are
+All notable changes to destaque. Versions follow [SemVer](https://semver.org/); images are
 published as `registry.gutocarvalho.net/images/poet:<version>-<build>`.
+
+## 0.4.0 — 2026-12-12
+
+- **New address and name: destaque.bolha.us, "Destaque"** (same in PT and EN). The old addresses poesia.bolha.us and poet.bolha.us redirect there.
+- **The repository is now `open/bolha/destaque`** (the old paths redirect), and the Go module path follows it.
+- The downloaded file is named `destaque-<user>-<id>`.
+- Settings (`POET_*`), the image (`images/poet`) and the cookies keep their names.
 
 ## 0.3.1 — 2026-11-13
 
