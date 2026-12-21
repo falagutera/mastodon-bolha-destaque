@@ -26,7 +26,7 @@ It's a rewrite in Go of [Mastopoet](https://github.com/raikasdev/mastopoet) by R
 
 destaque takes an address from anyone, fetches a post and its images, and puts the post's HTML on a page. So it is tested against what would hurt: turning a non-public post into an image, being used to fetch other addresses (including internal ones) through its media proxy, and post HTML that could inject markup or script. What is done today (2026-11-08):
 
-**Every pipeline.** GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml), plus the shared security stage from `open/gcn/ci-templates`, file `security.yml`). The test job runs on every pipeline; the security stage runs on every merge request and every push to `main`; the image is built and published only from `main`.
+**Every pipeline.** GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml), plus the shared security stage from `open/base/ci-templates`, file `security.yml`). The test job runs on every pipeline; the security stage runs on every merge request and every push to `main`; the image is built and published only from `main`.
 
 - Blocking (the pipeline fails and no image is published):
   - `go vet`, a `gofmt` check, and the full test suite (no services needed: the tests use a fake instance);

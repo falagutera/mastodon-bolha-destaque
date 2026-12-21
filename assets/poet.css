@@ -1,4 +1,4 @@
-/* poet: the page's own rules. The look is assets/style.css (open/gcn/ui, never edited here);
+/* poet: the page's own rules. The look is assets/style.css (open/base/ui, never edited here);
    the exported card is card.css. */
 .wrap{max-width:900px}
 .hero{padding:30px 0 18px}
