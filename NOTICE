@@ -1,5 +1,5 @@
 destaque is a rewrite in Go of Mastopoet (https://github.com/raikasdev/mastopoet), by Roni Äikäs,
-licensed under the MIT License. This rewrite is licensed under the GNU AGPL 3.0, see LICENSE.
+licensed under the MIT License. This rewrite is licensed under the MIT License, see LICENSE.
 
 assets/html-to-image.js is html-to-image 1.11.13 (https://github.com/bubkoo/html-to-image), MIT
 License, see assets/html-to-image.LICENSE. It's the unmodified dist file of the npm package,
