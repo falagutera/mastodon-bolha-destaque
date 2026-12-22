@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"gitlab.gutocarvalho.net/open/base/goweb/probe"
 	"gitlab.gutocarvalho.net/open/bolha/destaque/internal/relnotes"
 )
 
@@ -102,18 +103,19 @@ type server struct {
 
 	mu    sync.Mutex
 	cache map[string]cached
+
+	probes *probe.Probes // /livez, /readyz and the stop
 }
 
 func newServer(cfg config, tmpl *template.Template, client *http.Client, key []byte) *server {
-	return &server{cfg: cfg, tmpl: tmpl, client: client, media: mediaClient(15 * time.Second), api: &api{base: cfg.instance, client: client}, key: key,
+	return &server{probes: probe.New(), cfg: cfg, tmpl: tmpl, client: client, media: mediaClient(15 * time.Second), api: &api{base: cfg.instance, client: client}, key: key,
 		slots: make(chan struct{}, 16), cache: map[string]cached{}}
 }
 
 func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		fmt.Fprintln(w, "ok")
-	})
+	s.probes.Register(mux)                      // /livez and /readyz
+	mux.Handle("GET /healthz", s.probes.Live()) // the old name, for the container healthcheck
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprint(w, "User-agent: *\nDisallow: /\n")

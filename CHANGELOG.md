@@ -3,6 +3,13 @@
 All notable changes to destaque. Versions follow [SemVer](https://semver.org/); images are
 published as `registry.gutocarvalho.net/images/poet:<version>-<build>`.
 
+## 0.5.0 — 2026-12-22
+
+- `/livez` and `/readyz`, for Kubernetes: the first says the process answers, the second that it can take requests (it is not stopping).
+- A stop or an update no longer cuts the requests in progress.
+- `/metrics` for Prometheus, on a port of its own: `POET_METRICS_LISTEN` (e.g. `:9090`), off by default.
+- The log is one JSON object per line, plain text on a terminal.
+
 ## 0.4.0 — 2026-12-12
 
 - **New address and name: destaque.bolha.us, "Destaque"** (same in PT and EN). The old addresses poesia.bolha.us and poet.bolha.us redirect there.

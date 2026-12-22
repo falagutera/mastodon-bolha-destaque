@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"embed"
 	"flag"
@@ -12,8 +13,13 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
+
+	"gitlab.gutocarvalho.net/open/base/goweb/logkit"
+	"gitlab.gutocarvalho.net/open/base/goweb/metrics"
 )
 
 //go:embed templates/*.html
@@ -28,6 +34,8 @@ type config struct {
 	instance string
 	domain   string
 	lang     string
+
+	metrics metrics.Config // the /metrics listener; off when empty
 }
 
 func env(key, fallback string) string {
@@ -42,6 +50,10 @@ func loadConfig() (config, error) {
 		listen:   env("POET_LISTEN", ":8080"),
 		instance: strings.TrimRight(os.Getenv("POET_INSTANCE"), "/"),
 		lang:     env("POET_LANG", "en"),
+	}
+	c.metrics.Listen = os.Getenv("POET_METRICS_LISTEN")
+	if c.metrics.Check() != nil {
+		return c, fmt.Errorf("POET_METRICS_LISTEN must be host:port or :port, got %q", c.metrics.Listen)
 	}
 	inst, err := url.Parse(c.instance)
 	if err != nil || inst.Host == "" {
@@ -66,26 +78,35 @@ func main() {
 		}
 		return
 	}
+	logkit.Init("destaque", version) // one JSON object per line from here on
 	cfg, err := loadConfig()
 	if err != nil {
-		log.Fatal(err)
+		logkit.Fatal(err)
 	}
 	tmpl, err := template.ParseFS(templateFS, "templates/*.html")
 	if err != nil {
-		log.Fatal(err)
+		logkit.Fatal(err)
 	}
 	// Media links are only valid while this process runs, so no secret to configure.
 	key := make([]byte, 32)
 	rand.Read(key)
 	s := newServer(cfg, tmpl, &http.Client{Timeout: 15 * time.Second}, key)
 	log.Printf("listening on %s for %s", cfg.listen, cfg.domain)
+	m := s.newMetrics()
 	srv := &http.Server{
 		Addr:              cfg.listen,
-		Handler:           s.routes(),
+		Handler:           m.HTTP(s.routes()),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      60 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-	log.Fatal(srv.ListenAndServe())
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := m.Start(ctx, cfg.metrics.Listen); err != nil {
+		logkit.Fatal(err)
+	}
+	if err := s.probes.Serve(ctx, srv); err != nil { // returns after the requests in flight end
+		logkit.Fatal(err)
+	}
 }

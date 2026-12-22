@@ -29,6 +29,7 @@ and open `http://localhost:8080/?url=<address of a public post>`.
 | File | What |
 |---|---|
 | `main.go` | config from `POET_*` env, the per-process media key, HTTP server timeouts, `-healthcheck` |
+| `ops.go`, `ops_test.go` | `/metrics`, `/livez`, `/readyz`, the stop and JSON logs (goweb `metrics`, `probe`, `logkit`; its decisions 0018, 0020): `/metrics` only on the POET_METRICS_LISTEN listener, never on the app's port |
 | `server.go` | routes, `securityHeaders` (CSP), `options` (theme, bg, footer, mark, pad) and their allowlists, `/media` proxy, the post cache |
 | `mastodon.go` | `parsePostURL` (which addresses are accepted) and the public API client (`api.post`) |
 | `render.go` | `postPolicy` (bluemonday), `sanitize`, emoji in text nodes only, `plainText` (alt text), `newCard` |
