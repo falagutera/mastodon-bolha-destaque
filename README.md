@@ -134,6 +134,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md), which the app a
 | `POET_BASE_URL` | yes |  | Where this app is served. Its name goes in the corner of the image. |
 | `POET_LANG` | no | `en` | `en` or `pt`, when the browser asks for neither. |
 | `POET_LISTEN` | no | `:8080` | Address inside the container. |
+| `POET_SECRET` | with more than one replica | random | Signs the image links; at least 32 characters (`openssl rand -hex 32`), the same in every replica. Without it, each start makes its own key. |
 | `POET_METRICS_LISTEN` | no | off | Where `/metrics` (Prometheus) listens, like `:9090`: a port of its own, with no sign-in. Never publish it. |
 
 ## How it works

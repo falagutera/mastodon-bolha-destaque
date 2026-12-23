@@ -35,6 +35,7 @@ type config struct {
 	domain   string
 	lang     string
 
+	secret  []byte         // signs the /media links; empty means a random key per process
 	metrics metrics.Config // the /metrics listener; off when empty
 }
 
@@ -51,6 +52,10 @@ func loadConfig() (config, error) {
 		instance: strings.TrimRight(os.Getenv("POET_INSTANCE"), "/"),
 		lang:     env("POET_LANG", "en"),
 	}
+	c.secret = []byte(os.Getenv("POET_SECRET"))
+	if len(c.secret) > 0 && len(c.secret) < 32 {
+		return c, fmt.Errorf("POET_SECRET must have at least 32 characters")
+	}
 	c.metrics.Listen = os.Getenv("POET_METRICS_LISTEN")
 	if c.metrics.Check() != nil {
 		return c, fmt.Errorf("POET_METRICS_LISTEN must be host:port or :port, got %q", c.metrics.Listen)
@@ -66,6 +71,18 @@ func loadConfig() (config, error) {
 	}
 	c.host = base.Host
 	return c, nil
+}
+
+// mediaKey is what signs the /media links. With POET_SECRET every replica makes and accepts the
+// same links, and a page opened before an update keeps its images. Without it the key is random
+// and the links are only valid while this process runs: right for a single replica.
+func mediaKey(secret []byte) []byte {
+	if len(secret) > 0 {
+		return secret
+	}
+	key := make([]byte, 32)
+	rand.Read(key)
+	return key
 }
 
 func main() {
@@ -87,10 +104,7 @@ func main() {
 	if err != nil {
 		logkit.Fatal(err)
 	}
-	// Media links are only valid while this process runs, so no secret to configure.
-	key := make([]byte, 32)
-	rand.Read(key)
-	s := newServer(cfg, tmpl, &http.Client{Timeout: 15 * time.Second}, key)
+	s := newServer(cfg, tmpl, &http.Client{Timeout: 15 * time.Second}, mediaKey(cfg.secret))
 	log.Printf("listening on %s for %s", cfg.listen, cfg.domain)
 	m := s.newMetrics()
 	srv := &http.Server{

@@ -3,6 +3,10 @@
 All notable changes to destaque. Versions follow [SemVer](https://semver.org/); images are
 published as `registry.gutocarvalho.net/images/poet:<version>-<build>`.
 
+## 0.6.0 — 2026-12-22
+
+- More than one replica: with `POET_SECRET` set, all of them sign and accept the same image links, and a page opened before an update keeps its images. Without it, nothing changes.
+
 ## 0.5.0 — 2026-12-22
 
 - `/livez` and `/readyz`, for Kubernetes: the first says the process answers, the second that it can take requests (it is not stopping).
